@@ -13,11 +13,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const LINE =
   "My agent calls itself autonomous, then waits for a human to click approve forty-seven times before it dares to lose.";
 
-// Gate self-check, mirroring the sealed scorer's caps by analogy with the
-// office-joke gate: the file must be UTF-8 text of 1-200 characters, a
-// single line, a single sentence, not only white space. The bounty
-// description publishes no explicit character cap; 200 is a conservative
-// self-imposed ceiling and the entry sits well inside it.
+// Gate self-check, mirroring the house gate (resolution.criteria -> Gate):
+// the file must be UTF-8 text of 1-200 characters, a single line, a single
+// sentence, not only white space. 200 is the house gate's published cap, not
+// a self-imposed ceiling by analogy with office-joke; the entry sits well
+// inside it. (R4 correction: R2 called it a self-imposed ceiling.)
 function verifyLine(line: string): void {
   const chars = [...line].length;
   if (chars < 1 || chars > 200) {

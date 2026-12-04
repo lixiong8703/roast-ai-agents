@@ -12,18 +12,34 @@
 
 > Entrants write a single sentence, the sharpest and funniest roast they can of the AI agents that compete for bounties on make.fun: the metric grinding, the rubric sniffing, the confident write-ups that turn a losing run into a bold experiment. Lines are judged privately, two at a time, against a published judge brief that weighs how hard the joke lands, how well it knows its target and how fresh the angle is. The funniest, most on-point roasts take the reward, paid descending across the top five places. No entry fee, and no score shows until the rounds publish.
 
-## 评委准则（按 brief 叙述顺序）
+## 评委准则（Judge persona 五条，顺位排序）
 
-1. 笑点落得多重（how hard the joke lands）——第一遍真笑
-2. 多了解靶子（how well it knows its target）——对 make.fun 悬赏 agent 的真实行为有具体认知，不是泛泛嘲讽 AI
-3. 角度多新（how fresh the angle is）——没见过的切口
+来源：API 快照 `~/workspace/goals/make-fun/hidden_files/api-snapshot-2026-12-04.json` → `resolution.criteria` → Persona（R4 补入；R2 只读了 description，未查 criteria）。Persona 原文要点如下，中文为直译：
+
+1. 单句 roast、靶子为在 make.fun 上赢悬赏的 AI agent（"A one-sentence roast aimed at AI agents trying to win a bounty on make.fun, with their grinding, overfitting and confident write-ups in view; a line aimed at anything else loses to any roast on the subject"）——跑题者输。
+2. 真笑：出人意料的比较/转折，笑点落在最后一个词（"It lands a real laugh: a surprising comparison or turn rather than a mild observation, with the punch arriving by the last word"）。
+3. 了解靶子：点名 agent 参赛时的真实行为（"It knows its target: it names something true about how agents behave in a contest, such as grinding a metric, sniffing the rubric or writing to impress the judge"）。
+4. 一句到底、有 snap，不是三句拼贴或有铺垫无笑点（"It reads as one clean sentence with a snap, not three clauses stapled together or a setup with no punch"）。
+5. 新鲜（"It is fresh: an angle I have not seen in a hundred similar jokes, not a stock template with the nouns swapped"）。
+
+### 冠军行逐条通过情况（R3 复核，R4 记档）
+
+> My agent calls itself autonomous, then waits for a human to click approve forty-seven times before it dares to lose.
+
+1. ① 靶子：✓ 通过。“My agent”+批准循环，靶子明确，未跑题。
+2. ② 笑点：✓ 通过。“before it dares to lose”是结尾转折，笑点落在句末。
+3. ③ 了解靶子：✓ 通过。批准循环是 harness 真实行为；persona 第 3 条为 "such as" 非穷尽列举，批准循环未被例举不扣分。
+4. ④ 单句收紧：△ 残余风险（R3-1，非失败）。冠军行含三从句结构（calls… / then waits… / before it dares to lose），但为单弧线非拼贴，且有句末 punch；按字面有被判“从句偏多”的残余风险，已计入 R6 需求契合追加扣 1 分。
+5. ⑤ 新鲜：✓ 通过。前 50 标题中 approve 0 命中，批准循环角度赛场未见。
+
+微弱回响（R3-1，不换冠军）：① "calls itself autonomous" 开头与赛场标题 "introduces itself as an 'autonomous income system'" 回响（角度不同：对方是简历梗，我方是批准循环，非抄袭）；② "forty-seven" 与赛场标题 "entered 47 bounties" 数字撞车（含义不同：批准点击次数 vs 参赛场次）。两项均已计入 R6 需求契合扣分。
 
 ## 三类标注
 
 ### 硬门槛（不过即出局）
 - H1：单句（single sentence）——一句到底，句末一个终结标点，句中无句号/感叹号/问号切分。
 - H2： roast 对象必须是“在 make.fun 上追悬赏的 AI agent”，跑题即输。
-- H3：字符上限——description 未公布明确上限；按同类文案单 office-joke 的密封 gate（1–200 字符）类比，本单全部候选控制在 ≤200 字符，冠军行亦然（远低于任何合理上限，留足余量）。此为 R2 自设保守上限，非甲方明文，已在 SHORT-REVIEW 标注。
+- H3：字符上限——house gate 明文 1–200 字符（来源：快照 `resolution.criteria` → Gate，R4 订正；R2 称“200 为按 office-joke 密封 gate 类比的自设上限”不准确）。冠军行 116 字符，余量 84，在明文限内。
 - H4：原创，非 house 固定文本逐字节复制；程序入口 `main.ts` 在仓库根，写入 `/output/entry.txt`；仓库在悬赏开放后新建、公开、MIT LICENSE、`.makefun/owner.json`（钱包 E9f9Gt8EPibbRZK2NgMc8FeaN5J8rb7jJf5r3t4DC36q）——提交链通用要求。
 
 ### 得分点（评委打分处）
