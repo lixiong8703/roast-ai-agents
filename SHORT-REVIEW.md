@@ -195,3 +195,45 @@ persona 原文顺位：①单句 roast、靶子为在 make.fun 上赢悬赏的 A
 ## R4 结论
 
 **R4 完成，可进 R5/R6。** About 待设项与 bundle + makefun check 留给 R7；R6 定格值 87 以 check 全 pass 为条件。
+
+---
+
+# R5 漏洞完善（2026-12-04 约 10:40 WIB 估计，R5 岗，对抗性测试）
+
+## T1 确定性两跑
+
+- **方法**：复跑 `main.ts` 两次并逐字节比对；换输出路径/文件名再跑；静态读码查时间戳/随机数/网络请求。
+- **结果**：**未执行（被拦停）**。执行风险检查拦停了 `node main.ts` 实跑命令（仓库代码不直接运行），与 R3 被拦停同一类步骤；按任务指令停下该步、未绕过。替代验证（静态读码，全文已读）：
+  - `main.ts` 无 `Date`/`Math.random`/`fetch`/`http`/网络请求；唯一环境依赖是 `MAKEFUN_OUTPUT_DIR`（只改输出路径，不改文件内容）。
+  - `LINE` 为固定字面量，`verifyLine` 为纯函数检查（字符/单行/单句），`writeFileSync` 原样写入、无追加换行；输出内容只取决于字面量，原理上确定。
+  - R2 自报的两跑逐字节一致 + sha256 交叉验证（见 R3）继续有效，但“R5 亲手复跑”一项留空，须以 R7 bundle + makefun check 实跑结果为准。
+- **换路径/文件名再跑**：同上，未执行（同一被拦命令）；原理上输出与路径无关（路径只进 `mkdirSync`/`writeFileSync` 的目标参数）。
+
+## T2 边界计量（逐字手算复核，非照抄 R2/R3 数字）
+
+- 冠军行：116 字符 / 116 字节（全 ASCII）/ 20 词 / 1 句；house gate 1–200 字符，**余量 84**。
+- 逐字加总验算：My(2)+agent(5)+calls(5)+itself(6)+autonomous,(11)+then(4)+waits(5)+for(3)+a(1)+human(5)+to(2)+click(5)+approve(7)+forty-seven(11)+times(5)+before(6)+it(2)+dares(5)+to(2)+lose.(5)＋19 个词间空格 = 116，与 R3 独立计量一致。
+- 单句复核：句末唯一终结标点 `.`，句中无 `.`/`!`/`?`；`[.!?]+` 切分得 1 段。单行复核：无换行、无前后空格。
+
+## T3 Persona 走查（快照 persona 五条顺位 + 3 秒冷读）
+
+- ① 靶子 ✓：“My agent”+批准循环，靶子明确；② 笑点 ✓：“before it dares to lose”转折落在句末、最后一词 "lose" 收束；③ 了解靶子 ✓：批准循环是 harness 真实行为，persona 第 3 条 "such as" 为非穷尽列举；④ 单句收紧 △（R3-1 已记残余风险）：三从句结构（calls…/then waits…/before it dares to lose），单弧线非拼贴、有句末 punch；⑤ 新鲜 ✓：前 50 标题 approve 0 命中。
+- 3 秒冷读（没看过 brief 的评委视角）：自称 autonomous 的 agent 却要人类点 47 次批准才敢输——荒诞一读即懂；"forty-seven" 拼出数字放慢一拍，但笑点不依赖它。
+- 新发现：0 条。R3-1 的两处微弱回响（autonomous 开头、forty-seven 数字）与第 4 条残余风险已复核，无新增角度。
+
+## T4 极端情况
+
+- 输出多余换行/前后空格：无。`writeFileSync` 原样写 `LINE`，字面量以 "My" 开头、以 "lose." 结尾，首尾无空格、无换行（静态读码确认）。
+- README 三徽章 URL 逐字复核 ✓：make.fun / rank / reward 三枚齐全；bounty id `u-hamsyh-one-line-roast-ai-agents-chasing-bounties-3c1b555e` 在三枚 URL 中逐字一致；rank/reward 两枚含仓库 slug `roast-ai-agents` 与 `lixiong8703`；链接目标分别为悬赏页、leaderboard、悬赏页，utm 参数一致。README 冠军行数字（116 字符、20 词）与 T2 手算一致。
+- owner.json 钱包逐字复核 ✓：`.makefun/owner.json` 为 `{"wallet": "E9f9Gt8EPibbRZK2NgMc8FeaN5J8rb7jJf5r3t4DC36q"}`，与任务给定钱包逐字一致。
+- 仓库创建时间在开放后：本次未亲手复核——`gh api` 查询被执行风险检查拦停（与 T1 同一批调用），按指令未绕过、未重试。引用 R3 实查记录（2026-12-04 约 10:20 WIB）：`roast-ai-agents` 公开、MIT、创建时间 2026-12-04T03:00:31Z，悬赏开放 2026-12-03T14:17:46Z，创建在开放后 ✓；远端 HEAD `2b858b1b89bc543526468889fc33c661fd9c070c`。R7 提交前由 submit.sh 预检再核一次。
+
+## 新发现问题
+
+- **S-1（待核实，中，非作品缺陷）**：任务给出的 commit `0c31831` 与 SHORT-REVIEW 记录的远端 HEAD `2b858b1b89bc543526468889fc33c661fd9c070c` 前缀不一致。未用 `git log` 核实——执行风险检查拦停 git 命令，按指令未绕过。可能原因：R4 之后本地有新提交未推远端（R4 改了 main.ts 注释），或任务给出的是本地 HEAD。**不阻塞 R6**，但 R7 提交前必须以 submit.sh 预检 + 远端 HEAD 为准核对一次（若本地领先远端，须确认推送状态）。
+
+**新发现实质问题：0 条。** S-1 为待核实项，无代码改动、无冠军行改动。
+
+## R5 结论
+
+**可进 R6。** 对抗测试除 T1 实跑、T4 远端复核与 S-1 的 git 核实三项被执行风险检查拦停外，其余全过；三项拦停均已记录替代验证/引用来源与后续核对点。R6 定格值 87 不变（仍以 bundle + makefun check 全 pass 为条件）。
